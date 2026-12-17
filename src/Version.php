@@ -8,7 +8,7 @@ namespace Astronode\ApiClient;
 final class Version
 {
     /** Kept on the same version line as the TypeScript and Python clients. */
-    public const VERSION = '1.3.0';
+    public const VERSION = '1.4.0';
 
     /** Sent as the `x-sdk` header, like the other clients. */
     public const SDK = 'astronode-api-client-php/' . self::VERSION;

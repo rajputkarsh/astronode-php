@@ -12,6 +12,20 @@ use Astronode\ApiClient\Resource;
 final class Charts extends Resource
 {
     /**
+     * The ascendant (Lagna, rising sign) from query parameters: sidereal sign, degree, longitude, nakshatra and pada, plus the tropical ascendant. Same values as POST /v1/charts/birth and POST /v1/western/natal/chart.
+     *
+     * `GET /v1/ascendant`
+     * Query parameters (pass as `$options['query']`): `date`, `time`, `tz_offset_minutes`, `lat`, `lng`, `ayanamsa`.
+     *
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function ascendant(array $options = []): mixed
+    {
+        return $this->client->data('GET', '/v1/ascendant', null, null, $options);
+    }
+
+    /**
      * Compute up to 50 D1 birth charts in one request (each chart counts as one call).
      *
      * `POST /v1/charts/batch`

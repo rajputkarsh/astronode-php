@@ -249,7 +249,8 @@ final class UnitTest
             $spec = json_decode((string) file_get_contents(dirname(__DIR__) . '/openapi.json'), true);
             $expected = [];
             foreach ($spec['paths'] as $path => $item) {
-                if ($path === '/v1/openapi.json') {
+                // Skipped by the generator: the spec itself, and PDF bytes.
+                if ($path === '/v1/openapi.json' || $path === '/v1/reports/{id}/pdf') {
                     continue;
                 }
                 foreach (['get', 'post', 'put', 'patch', 'delete'] as $verb) {

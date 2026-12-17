@@ -40,6 +40,34 @@ final class Divination extends Resource
     }
 
     /**
+     * Every card of the 78-card Rider-Waite-Smith deck with its meaning (headline, upright, reversed, keywords) - the same text POST /v1/tarot/draw returns. Filter with ?arcana= or ?suit=.
+     *
+     * `GET /v1/tarot/cards`
+     * Query parameters (pass as `$options['query']`): `arcana`, `suit`.
+     *
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function tarotCards(array $options = []): mixed
+    {
+        return $this->client->data('GET', '/v1/tarot/cards', null, null, $options);
+    }
+
+    /**
+     * One tarot card and its meaning by id (e.g. major.fool, cups.two).
+     *
+     * `GET /v1/tarot/cards/{id}`
+     *
+     * @param array<string,mixed> $params path parameters: `id`
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function tarotCardsGet(array $params, array $options = []): mixed
+    {
+        return $this->client->data('GET', '/v1/tarot/cards/{id}', null, $params, $options);
+    }
+
+    /**
      * Draw a tarot spread. Deterministic given a seed; uses Rider-Waite-Smith 1909. Spreads: single | three_card | nine_card | celtic_cross.
      *
      * `POST /v1/tarot/draw`

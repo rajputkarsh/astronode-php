@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace Astronode\ApiClient\Generated;
 
 /**
- * The resource groups of {@see \Astronode\ApiClient\Client}: 127 operations in 22 groups.
+ * The resource groups of {@see \Astronode\ApiClient\Client}: 134 operations in 22 groups.
  *
  * @internal
  */

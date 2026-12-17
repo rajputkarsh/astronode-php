@@ -80,4 +80,18 @@ final class Doshas extends Resource
     {
         return $this->client->data('POST', '/v1/dosha/sade-sati', $body, null, $options);
     }
+
+    /**
+     * Every Sade Sati (with its rising, peak and setting phases) and Dhaiya across a span of years - default the birth year to 100 years on - and which one is running at as_of.
+     *
+     * `POST /v1/dosha/sade-sati/periods`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function sadeSatiPeriods(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/dosha/sade-sati/periods', $body, null, $options);
+    }
 }

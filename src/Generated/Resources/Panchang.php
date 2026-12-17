@@ -24,4 +24,18 @@ final class Panchang extends Resource
     {
         return $this->client->data('POST', '/v1/panchang', $body, null, $options);
     }
+
+    /**
+     * Hindu festival dates for a place - a year or up to 400 days: Diwali, Holi, Navratri, Maha Shivaratri, Janmashtami and 19 more, each with its meaning and the tithi rule it follows. include_yogas adds the day's special yogas (Sarvartha Siddhi, Amrit Siddhi, Pushya and more) for ranges up to 92 days.
+     *
+     * `POST /v1/festivals`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function festivals(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/festivals', $body, null, $options);
+    }
 }

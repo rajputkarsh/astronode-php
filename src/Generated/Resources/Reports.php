@@ -54,6 +54,20 @@ final class Reports extends Resource
     }
 
     /**
+     * Asynchronously generate a kundli PDF report: birth chart and navamsa drawings, planet table, Vimshottari dasha, doshas and yogas in plain language, and the calculation details. One call; poll GET /v1/reports/:id, then download GET /v1/reports/:id/pdf (not metered). white_label (Pro and above) puts your name, logo, colours and footer on it with no AstroNode branding.
+     *
+     * `POST /v1/reports/kundli`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function kundli(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/reports/kundli', $body, null, $options);
+    }
+
+    /**
      * Asynchronously generate a multi-year Varshphal report. Cap = 25 years per call. Per year: year-chart + muntha + mudda + Tajika yogas + Harsha + Panchavargeeya + month chart.
      *
      * `POST /v1/reports/varshphal-multi-year`

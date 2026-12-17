@@ -94,6 +94,10 @@ foreach ($spec['paths'] as $path => $item) {
     if ($path === '/v1/openapi.json') {
         continue;
     }
+    // application/pdf, not a JSON envelope: download it from the job's pdf_url.
+    if ($path === '/v1/reports/{id}/pdf') {
+        continue;
+    }
     foreach (VERBS as $verb) {
         $op = $item[$verb] ?? null;
         if (!is_array($op)) {

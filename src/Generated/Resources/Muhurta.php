@@ -40,6 +40,20 @@ final class Muhurta extends Resource
     }
 
     /**
+     * The best days in a range (up to 92 days) for an activity - a wedding, housewarming, new venture, contract, purchase or journey - ranked, each with a plain summary, its best time and the panchang reasons. Skips Kharmas, Pitru Paksha and the other periods tradition keeps free; a birth personalises it with Tara and Chandra Bala.
+     *
+     * `POST /v1/muhurta/good-days`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function goodDays(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/muhurta/good-days', $body, null, $options);
+    }
+
+    /**
      * Gowri Nalla Neram - Tamil-tradition 8-window muhurta (day + night). 5 of 8 qualities are auspicious.
      *
      * `POST /v1/gowri-nalla-neram`
