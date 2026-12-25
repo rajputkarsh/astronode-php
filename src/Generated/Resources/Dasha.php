@@ -12,7 +12,7 @@ use Astronode\ApiClient\Resource;
 final class Dasha extends Resource
 {
     /**
-     * Char Dasha - Jaimini sign-based dasha. Tradition: Jaimini-Rangacharya forward-zodiacal.
+     * Chara Dasha - sign-based dasha as BPHS ch. 46 (155-167) gives it. Tradition: char/bphs.
      *
      * `POST /v1/dasha/char`
      *
@@ -23,6 +23,20 @@ final class Dasha extends Resource
     public function char(mixed $body = null, array $options = []): mixed
     {
         return $this->client->data('POST', '/v1/dasha/char', $body, null, $options);
+    }
+
+    /**
+     * Third-level Chara dasha: the mahadasha and antardasha running on a date, and the twelve sub-periods inside that antardasha with their dates.
+     *
+     * `POST /v1/dasha/char/sub-periods`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function charSubPeriods(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/dasha/char/sub-periods', $body, null, $options);
     }
 
     /**

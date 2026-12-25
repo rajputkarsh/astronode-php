@@ -4598,6 +4598,3257 @@
         }
       }
     },
+    "/v1/places/search": {
+      "get": {
+        "summary": "Find a city or town by name: coordinates, IANA time zone and country for each match, largest first. Send a local `date` (and `time`) to also get the UTC offset to use as `tz_offset_minutes`. Offline gazetteer of places with 1,000+ people.",
+        "tags": [
+          "Places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80,
+              "example": "Jaipur"
+            },
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "description": "City or town name, or the start of one. Case and accents are ignored."
+          },
+          {
+            "schema": {
+              "example": "IN",
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "description": "Two-letter country code. Only places in this country are returned."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "How many places to return (default 5, at most 20)."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "1993-07-04"
+            },
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "description": "Local date, YYYY-MM-DD. When sent, each place also carries `tz_offset_minutes` for that date and time."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}(:\\d{2})?$",
+              "example": "09:27"
+            },
+            "in": "query",
+            "name": "time",
+            "required": false,
+            "description": "Local wall-clock time at the place, 24-hour. Defaults to 12:00."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "places": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "description": "Display name, e.g. `Jaipur, India`."
+                              },
+                              "city": {
+                                "type": "string"
+                              },
+                              "region": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "State or province code where the dataset has a readable one, else null."
+                              },
+                              "country": {
+                                "type": "string",
+                                "description": "ISO 3166 two-letter code."
+                              },
+                              "lat": {
+                                "type": "number"
+                              },
+                              "lng": {
+                                "type": "number"
+                              },
+                              "tz_id": {
+                                "type": "string",
+                                "description": "IANA time zone, e.g. `Asia/Kolkata`."
+                              },
+                              "population": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "offset": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "tz_offset_minutes": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991,
+                                        "description": "Minutes east of UTC at the local date and time asked for. Send this as `tz_offset_minutes` to chart endpoints."
+                                      },
+                                      "utc_offset": {
+                                        "type": "string",
+                                        "description": "The same offset as text, e.g. `+05:30`."
+                                      },
+                                      "dst": {
+                                        "type": "boolean",
+                                        "description": "True when daylight saving time is in force at that local date and time."
+                                      }
+                                    },
+                                    "required": [
+                                      "tz_offset_minutes",
+                                      "utc_offset",
+                                      "dst"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Present when `date` was sent, else null."
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "city",
+                              "region",
+                              "country",
+                              "lat",
+                              "lng",
+                              "tz_id",
+                              "population",
+                              "offset"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "at": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string"
+                                },
+                                "time": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "time"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The local date and time the offsets are for, or null when no `date` was sent."
+                        }
+                      },
+                      "required": [
+                        "query",
+                        "count",
+                        "places",
+                        "at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interpretation": {
+                      "type": "null"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "engine_version": {
+                          "type": "string"
+                        },
+                        "computed_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "engine_version",
+                        "computed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "data",
+                    "interpretation",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying."
+              },
+              "x-ratelimit-limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per minute for this key."
+              },
+              "x-ratelimit-remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current 60-second window."
+              },
+              "x-ratelimit-reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Unix time (seconds) when the window next frees a slot."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/timezone": {
+      "get": {
+        "summary": "The UTC offset at a place on a local date and time, with daylight saving and historical zone changes applied. Send `lat` and `lng`, or an IANA `tz_id`. The result is the `tz_offset_minutes` chart endpoints take.",
+        "tags": [
+          "Places"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "example": 26.9124,
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "in": "query",
+            "name": "lat",
+            "required": false
+          },
+          {
+            "schema": {
+              "example": 75.7873,
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "in": "query",
+            "name": "lng",
+            "required": false
+          },
+          {
+            "schema": {
+              "example": "Asia/Kolkata",
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "tz_id",
+            "required": false,
+            "description": "IANA time zone. Send this, or `lat` and `lng`."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "1993-07-04"
+            },
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "description": "Local calendar date at the place, YYYY-MM-DD."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}(:\\d{2})?$",
+              "example": "09:27"
+            },
+            "in": "query",
+            "name": "time",
+            "required": false,
+            "description": "Local wall-clock time at the place, 24-hour. Defaults to 12:00."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "tz_id": {
+                          "type": "string"
+                        },
+                        "date": {
+                          "type": "string"
+                        },
+                        "time": {
+                          "type": "string"
+                        },
+                        "tz_offset_minutes": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Minutes east of UTC at the local date and time asked for. Send this as `tz_offset_minutes` to chart endpoints."
+                        },
+                        "utc_offset": {
+                          "type": "string",
+                          "description": "The same offset as text, e.g. `+05:30`."
+                        },
+                        "dst": {
+                          "type": "boolean",
+                          "description": "True when daylight saving time is in force at that local date and time."
+                        },
+                        "standard_offset_minutes": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The zone's offset without daylight saving in that year."
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "coordinates",
+                            "tz_id"
+                          ],
+                          "description": "How the zone was chosen."
+                        }
+                      },
+                      "required": [
+                        "tz_id",
+                        "date",
+                        "time",
+                        "tz_offset_minutes",
+                        "utc_offset",
+                        "dst",
+                        "standard_offset_minutes",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interpretation": {
+                      "type": "null"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "engine_version": {
+                          "type": "string"
+                        },
+                        "computed_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "engine_version",
+                        "computed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "data",
+                    "interpretation",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying."
+              },
+              "x-ratelimit-limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per minute for this key."
+              },
+              "x-ratelimit-remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current 60-second window."
+              },
+              "x-ratelimit-reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Unix time (seconds) when the window next frees a slot."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jaimini/padas": {
+      "post": {
+        "summary": "Jaimini reference points of a birth chart: the twelve arudha padas (A1 to A12) with the Arudha Lagna and Upapada Lagna, the Karakamsa, and the chara karakas.",
+        "tags": [
+          "Engine"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "example": "1993-07-04"
+                  },
+                  "time": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}(:\\d{2})?$",
+                    "example": "09:27:11"
+                  },
+                  "tz_offset_minutes": {
+                    "type": "integer",
+                    "minimum": -840,
+                    "maximum": 840,
+                    "description": "Offset from UTC in minutes (e.g., 330 for IST)",
+                    "example": 330
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "example": 31.7473
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "example": 77.7754
+                  },
+                  "ayanamsa": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "lahiri",
+                          "lahiri-1940",
+                          "lahiri-icrc",
+                          "raman",
+                          "krishnamurti",
+                          "krishnamurti-vp291",
+                          "yukteshwar",
+                          "jn-bhasin",
+                          "fagan-bradley",
+                          "true-chitra",
+                          "true-revati",
+                          "true-pushya",
+                          "true-mula",
+                          "suryasiddhanta",
+                          "aryabhata",
+                          "ushashashi",
+                          "djwhal-khul",
+                          "deluce",
+                          "galactic-center",
+                          "tropical"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "custom_j2000": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 40,
+                            "description": "Ayanamsa in degrees at J2000.0 (Lahiri is about 23.86); precessed to the chart's date."
+                          }
+                        },
+                        "required": [
+                          "custom_j2000"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Ayanamsa for every sidereal value in this response. Default: lahiri (kp routes: KP-Newcomb). One of the named systems, 'tropical' for a zero ayanamsa, or { custom_j2000 }."
+                  }
+                },
+                "required": [
+                  "date",
+                  "time",
+                  "tz_offset_minutes",
+                  "lat",
+                  "lng"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "janma_lagna": {
+                          "type": "object",
+                          "properties": {
+                            "sign": {
+                              "type": "string"
+                            },
+                            "degree": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "sign",
+                            "degree"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The birth ascendant."
+                        },
+                        "arudha_lagna": {
+                          "type": "object",
+                          "properties": {
+                            "sign": {
+                              "type": "string"
+                            },
+                            "house": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 12,
+                              "description": "Whole-sign house counted from the ascendant (1 = the ascendant's sign)."
+                            }
+                          },
+                          "required": [
+                            "sign",
+                            "house"
+                          ],
+                          "additionalProperties": false,
+                          "description": "A1, the pada of the 1st house (Pada Lagna)."
+                        },
+                        "upapada_lagna": {
+                          "type": "object",
+                          "properties": {
+                            "sign": {
+                              "type": "string"
+                            },
+                            "house": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 12,
+                              "description": "Whole-sign house counted from the ascendant (1 = the ascendant's sign)."
+                            }
+                          },
+                          "required": [
+                            "sign",
+                            "house"
+                          ],
+                          "additionalProperties": false,
+                          "description": "A12, the pada of the 12th house."
+                        },
+                        "karakamsa_lagna": {
+                          "type": "object",
+                          "properties": {
+                            "sign": {
+                              "type": "string"
+                            },
+                            "house": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 12,
+                              "description": "Whole-sign house counted from the ascendant (1 = the ascendant's sign)."
+                            },
+                            "atmakaraka": {
+                              "type": "string",
+                              "description": "The planet at the highest degree in its sign."
+                            }
+                          },
+                          "required": [
+                            "sign",
+                            "house",
+                            "atmakaraka"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The Atmakaraka's navamsa (D9) sign, placed on the birth chart."
+                        },
+                        "padas": {
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "pada": {
+                                "type": "string",
+                                "description": "A1 to A12."
+                              },
+                              "house": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12,
+                                "description": "The house this pada is the image of."
+                              },
+                              "house_sign": {
+                                "type": "string"
+                              },
+                              "lord": {
+                                "type": "string",
+                                "description": "Ruler of the house's sign."
+                              },
+                              "lord_sign": {
+                                "type": "string",
+                                "description": "Sign the ruler sits in."
+                              },
+                              "sign": {
+                                "type": "string",
+                                "description": "The pada's sign, after the exception rule."
+                              },
+                              "sign_house": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12,
+                                "description": "House of the pada's sign, counted from the ascendant."
+                              },
+                              "exception_applied": {
+                                "type": "boolean",
+                                "description": "True when the count landed on the house itself or its 7th, and the 10th sign from there was taken."
+                              }
+                            },
+                            "required": [
+                              "pada",
+                              "house",
+                              "house_sign",
+                              "lord",
+                              "lord_sign",
+                              "sign",
+                              "sign_house",
+                              "exception_applied"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "chara_karakas": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string"
+                              },
+                              "planet": {
+                                "type": "string"
+                              },
+                              "sign": {
+                                "type": "string"
+                              },
+                              "house": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              },
+                              "degree_in_sign": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "role",
+                              "planet",
+                              "sign",
+                              "house",
+                              "degree_in_sign"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "karaka_scheme": {
+                          "type": "string",
+                          "description": "`8-karaka`: Rahu is included and counted from the end of its sign."
+                        }
+                      },
+                      "required": [
+                        "janma_lagna",
+                        "arudha_lagna",
+                        "upapada_lagna",
+                        "karakamsa_lagna",
+                        "padas",
+                        "chara_karakas",
+                        "karaka_scheme"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interpretation": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "highlights": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "disclaimer": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "hi"
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "summary",
+                        "highlights",
+                        "language",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "engine_version": {
+                          "type": "string"
+                        },
+                        "computed_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "engine_version",
+                        "computed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "data",
+                    "interpretation",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PLAN_REQUIRED` - this endpoint needs the Hobby plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`PLAN_REQUIRED` - this endpoint needs the Hobby plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`)."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying."
+              },
+              "x-ratelimit-limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per minute for this key."
+              },
+              "x-ratelimit-remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current 60-second window."
+              },
+              "x-ratelimit-reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Unix time (seconds) when the window next frees a slot."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/varshphal/year-lord": {
+      "post": {
+        "summary": "The lord of a Varshphal year (Varsheshvara): the five office-holders, each with its five-fold strength and whether it aspects the year's ascendant, and which one takes the year and why. Tajika Neelakanthi, Samjna Tantra 1.60-65.",
+        "tags": [
+          "Varshphal"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "example": "1993-07-04"
+                  },
+                  "time": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}(:\\d{2})?$",
+                    "example": "09:27:11"
+                  },
+                  "tz_offset_minutes": {
+                    "type": "integer",
+                    "minimum": -840,
+                    "maximum": 840,
+                    "description": "Offset from UTC in minutes (e.g., 330 for IST)",
+                    "example": 330
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "example": 31.7473
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "example": 77.7754
+                  },
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120,
+                    "description": "Year of life (1-based)."
+                  },
+                  "ayanamsa": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "lahiri",
+                          "lahiri-1940",
+                          "lahiri-icrc",
+                          "raman",
+                          "krishnamurti",
+                          "krishnamurti-vp291",
+                          "yukteshwar",
+                          "jn-bhasin",
+                          "fagan-bradley",
+                          "true-chitra",
+                          "true-revati",
+                          "true-pushya",
+                          "true-mula",
+                          "suryasiddhanta",
+                          "aryabhata",
+                          "ushashashi",
+                          "djwhal-khul",
+                          "deluce",
+                          "galactic-center",
+                          "tropical"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "custom_j2000": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 40,
+                            "description": "Ayanamsa in degrees at J2000.0 (Lahiri is about 23.86); precessed to the chart's date."
+                          }
+                        },
+                        "required": [
+                          "custom_j2000"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Ayanamsa for every sidereal value in this response. Default: lahiri (kp routes: KP-Newcomb). One of the named systems, 'tropical' for a zero ayanamsa, or { custom_j2000 }."
+                  }
+                },
+                "required": [
+                  "date",
+                  "time",
+                  "tz_offset_minutes",
+                  "lat",
+                  "lng",
+                  "year"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "is_day_year": {
+                          "type": "boolean",
+                          "description": "The year began between sunrise and sunset."
+                        },
+                        "year_ascendant_sign": {
+                          "type": "string"
+                        },
+                        "birth_ascendant_sign": {
+                          "type": "string"
+                        },
+                        "muntha_sign": {
+                          "type": "string"
+                        },
+                        "office_holders": {
+                          "minItems": 5,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "office": {
+                                "type": "string",
+                                "enum": [
+                                  "birth_ascendant_lord",
+                                  "year_ascendant_lord",
+                                  "muntha_lord",
+                                  "trirashi_lord",
+                                  "day_night_lord"
+                                ]
+                              },
+                              "planet": {
+                                "type": "string"
+                              },
+                              "strength": {
+                                "type": "number",
+                                "description": "Five-fold (Panchavargeeya) strength, 0 to 20."
+                              },
+                              "grade": {
+                                "type": "string",
+                                "enum": [
+                                  "strong",
+                                  "middling",
+                                  "weak"
+                                ],
+                                "description": "Under 5 weak, 5 to 10 middling, over 10 strong."
+                              },
+                              "sign": {
+                                "type": "string",
+                                "description": "Sign the planet is in, in the year chart."
+                              },
+                              "house": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12,
+                                "description": "Whole-sign house from the year's ascendant."
+                              },
+                              "aspects_ascendant": {
+                                "type": "boolean",
+                                "description": "Tajika sign aspect to the year's ascendant: houses 1, 3, 4, 5, 7, 9, 10, 11."
+                              }
+                            },
+                            "required": [
+                              "office",
+                              "planet",
+                              "strength",
+                              "grade",
+                              "sign",
+                              "house",
+                              "aspects_ascendant"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "year_lord": {
+                          "type": "object",
+                          "properties": {
+                            "planet": {
+                              "type": "string"
+                            },
+                            "strength": {
+                              "type": "number"
+                            },
+                            "grade": {
+                              "type": "string",
+                              "enum": [
+                                "strong",
+                                "middling",
+                                "weak"
+                              ]
+                            },
+                            "basis": {
+                              "type": "string",
+                              "enum": [
+                                "strongest_aspecting_ascendant",
+                                "strongest_none_aspecting",
+                                "muntha_lord_all_weak",
+                                "tie_muntha_lord",
+                                "tie_day_night_lord",
+                                "tie_first_office",
+                                "moon_ithasala",
+                                "moon_sign_lord"
+                              ],
+                              "description": "Which step of the rule decided it."
+                            },
+                            "passed_from": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "`Moon` when the rule first chose the Moon and she passed the year on; else null."
+                            }
+                          },
+                          "required": [
+                            "planet",
+                            "strength",
+                            "grade",
+                            "basis",
+                            "passed_from"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "meta": {
+                          "type": "object",
+                          "properties": {
+                            "tradition": {
+                              "type": "string"
+                            },
+                            "source": {
+                              "type": "string"
+                            },
+                            "strength_scale": {
+                              "type": "number"
+                            },
+                            "weak_below": {
+                              "type": "number"
+                            },
+                            "strong_above": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "tradition",
+                            "source",
+                            "strength_scale",
+                            "weak_below",
+                            "strong_above"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "is_day_year",
+                        "year_ascendant_sign",
+                        "birth_ascendant_sign",
+                        "muntha_sign",
+                        "office_holders",
+                        "year_lord",
+                        "meta"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interpretation": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "highlights": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "disclaimer": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "hi"
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "summary",
+                        "highlights",
+                        "language",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "engine_version": {
+                          "type": "string"
+                        },
+                        "computed_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "engine_version",
+                        "computed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "data",
+                    "interpretation",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PLAN_REQUIRED` - this endpoint needs the Starter plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`PLAN_REQUIRED` - this endpoint needs the Starter plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`)."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying."
+              },
+              "x-ratelimit-limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per minute for this key."
+              },
+              "x-ratelimit-remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current 60-second window."
+              },
+              "x-ratelimit-reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Unix time (seconds) when the window next frees a slot."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dasha/char/sub-periods": {
+      "post": {
+        "summary": "Third-level Chara dasha: the mahadasha and antardasha running on a date, and the twelve sub-periods inside that antardasha with their dates.",
+        "tags": [
+          "Dasha"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "birth_input": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "example": "1993-07-04"
+                      },
+                      "time": {
+                        "type": "string",
+                        "pattern": "^\\d{2}:\\d{2}(:\\d{2})?$",
+                        "example": "09:27:11"
+                      },
+                      "tz_offset_minutes": {
+                        "type": "integer",
+                        "minimum": -840,
+                        "maximum": 840,
+                        "description": "Offset from UTC in minutes (e.g., 330 for IST)",
+                        "example": 330
+                      },
+                      "lat": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90,
+                        "example": 31.7473
+                      },
+                      "lng": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180,
+                        "example": 77.7754
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "time",
+                      "tz_offset_minutes",
+                      "lat",
+                      "lng"
+                    ],
+                    "additionalProperties": false,
+                    "example": {
+                      "date": "1993-07-04",
+                      "time": "09:27:11",
+                      "tz_offset_minutes": 330,
+                      "lat": 31.7473,
+                      "lng": 77.7754
+                    }
+                  },
+                  "date": {
+                    "description": "The date to look up (ISO 8601; read as UTC when it has no offset). Default: now.",
+                    "type": "string"
+                  },
+                  "ayanamsa": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "lahiri",
+                          "lahiri-1940",
+                          "lahiri-icrc",
+                          "raman",
+                          "krishnamurti",
+                          "krishnamurti-vp291",
+                          "yukteshwar",
+                          "jn-bhasin",
+                          "fagan-bradley",
+                          "true-chitra",
+                          "true-revati",
+                          "true-pushya",
+                          "true-mula",
+                          "suryasiddhanta",
+                          "aryabhata",
+                          "ushashashi",
+                          "djwhal-khul",
+                          "deluce",
+                          "galactic-center",
+                          "tropical"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "custom_j2000": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 40,
+                            "description": "Ayanamsa in degrees at J2000.0 (Lahiri is about 23.86); precessed to the chart's date."
+                          }
+                        },
+                        "required": [
+                          "custom_j2000"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Ayanamsa for every sidereal value in this response. Default: lahiri (kp routes: KP-Newcomb). One of the named systems, 'tropical' for a zero ayanamsa, or { custom_j2000 }."
+                  }
+                },
+                "required": [
+                  "birth_input"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "lagna_sign": {
+                          "type": "string"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "forward",
+                            "backward"
+                          ]
+                        },
+                        "at": {
+                          "type": "string"
+                        },
+                        "mahadasha": {
+                          "type": "object",
+                          "properties": {
+                            "sign": {
+                              "type": "string"
+                            },
+                            "lord": {
+                              "type": "string",
+                              "description": "The lord the sign's years were counted to."
+                            },
+                            "start": {
+                              "type": "string"
+                            },
+                            "end": {
+                              "type": "string"
+                            },
+                            "years": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "sign",
+                            "lord",
+                            "start",
+                            "end",
+                            "years"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "antardasha": {
+                          "type": "object",
+                          "properties": {
+                            "sign": {
+                              "type": "string"
+                            },
+                            "lord": {
+                              "type": "string",
+                              "description": "The lord the sign's years were counted to."
+                            },
+                            "start": {
+                              "type": "string"
+                            },
+                            "end": {
+                              "type": "string"
+                            },
+                            "years": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "sign",
+                            "lord",
+                            "start",
+                            "end",
+                            "years"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "pratyantardasha": {
+                          "minItems": 12,
+                          "maxItems": 12,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "sign": {
+                                "type": "string"
+                              },
+                              "lord": {
+                                "type": "string",
+                                "description": "The lord the sign's years were counted to."
+                              },
+                              "start": {
+                                "type": "string"
+                              },
+                              "end": {
+                                "type": "string"
+                              },
+                              "years": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "sign",
+                              "lord",
+                              "start",
+                              "end",
+                              "years"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "The antardasha's twelve third-level periods, in order."
+                        },
+                        "current": {
+                          "type": "object",
+                          "properties": {
+                            "sign": {
+                              "type": "string"
+                            },
+                            "lord": {
+                              "type": "string",
+                              "description": "The lord the sign's years were counted to."
+                            },
+                            "start": {
+                              "type": "string"
+                            },
+                            "end": {
+                              "type": "string"
+                            },
+                            "years": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "sign",
+                            "lord",
+                            "start",
+                            "end",
+                            "years"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The third-level period running at `at`."
+                        },
+                        "tradition": {
+                          "type": "string"
+                        },
+                        "sub_period_rule": {
+                          "type": "string",
+                          "description": "How levels two and three are divided: twelve signs from the parent's sign, each in proportion to its own years."
+                        }
+                      },
+                      "required": [
+                        "lagna_sign",
+                        "direction",
+                        "at",
+                        "mahadasha",
+                        "antardasha",
+                        "pratyantardasha",
+                        "current",
+                        "tradition",
+                        "sub_period_rule"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interpretation": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "highlights": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "disclaimer": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "hi"
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "summary",
+                        "highlights",
+                        "language",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "engine_version": {
+                          "type": "string"
+                        },
+                        "computed_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "engine_version",
+                        "computed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "data",
+                    "interpretation",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PLAN_REQUIRED` - this endpoint needs the Hobby plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`PLAN_REQUIRED` - this endpoint needs the Hobby plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`)."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying."
+              },
+              "x-ratelimit-limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per minute for this key."
+              },
+              "x-ratelimit-remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current 60-second window."
+              },
+              "x-ratelimit-reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Unix time (seconds) when the window next frees a slot."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/western/transit/windows": {
+      "post": {
+        "summary": "Transit-to-natal aspects across a date range (up to 92 days), each with the moment it comes into orb, the moments it is exact and the moment it leaves orb, plus the natal houses involved. Tropical zodiac; conjunction, sextile, square, trine, opposition.",
+        "tags": [
+          "Western"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "example": "1993-07-04"
+                  },
+                  "time": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}(:\\d{2})?$",
+                    "example": "09:27:11"
+                  },
+                  "tz_offset_minutes": {
+                    "type": "integer",
+                    "minimum": -840,
+                    "maximum": 840,
+                    "description": "Offset from UTC in minutes (e.g., 330 for IST)",
+                    "example": 330
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "example": 31.7473
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "example": 77.7754
+                  },
+                  "from": {
+                    "description": "Start of the range: ISO 8601 date or datetime, read as UTC when it has no offset. Default: now.",
+                    "type": "string"
+                  },
+                  "days": {
+                    "description": "Length of the range in days. Default 30, at most 92 (31 when the Moon is among `bodies`).",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 92
+                  },
+                  "orb": {
+                    "description": "Degrees either side of exact that count as in orb. Default 1.",
+                    "type": "number",
+                    "minimum": 0.25,
+                    "maximum": 3
+                  },
+                  "bodies": {
+                    "description": "Transiting bodies to follow. Default: the Sun and Mercury to Pluto (no Moon).",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "Sun",
+                        "Moon",
+                        "Mercury",
+                        "Venus",
+                        "Mars",
+                        "Jupiter",
+                        "Saturn",
+                        "Uranus",
+                        "Neptune",
+                        "Pluto"
+                      ]
+                    }
+                  },
+                  "house_system": {
+                    "type": "string",
+                    "enum": [
+                      "placidus",
+                      "koch",
+                      "equal",
+                      "whole-sign",
+                      "porphyry",
+                      "regiomontanus",
+                      "campanus",
+                      "topocentric",
+                      "alcabitius",
+                      "morinus",
+                      "vehlow",
+                      "meridian",
+                      "azimuthal",
+                      "krusinski",
+                      "apc",
+                      "sripati"
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "time",
+                  "tz_offset_minutes",
+                  "lat",
+                  "lng"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "days": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "orb": {
+                          "type": "number"
+                        },
+                        "bodies": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "windows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "transiting": {
+                                "type": "string"
+                              },
+                              "natal": {
+                                "type": "string",
+                                "description": "Natal planet, or `ASC` / `MC`."
+                              },
+                              "aspect": {
+                                "type": "string",
+                                "enum": [
+                                  "conjunction",
+                                  "sextile",
+                                  "square",
+                                  "trine",
+                                  "opposition"
+                                ]
+                              },
+                              "start": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "When the aspect comes into orb (UTC). Null: already in orb when the range begins."
+                              },
+                              "exact": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Moments the aspect is exact (UTC). Up to three when the planet turns retrograde in orb; empty when it turns back before exact."
+                              },
+                              "end": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "When the aspect leaves orb (UTC). Null: still in orb when the range ends."
+                              },
+                              "closest": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string"
+                                  },
+                                  "orb": {
+                                    "type": "number",
+                                    "description": "Degrees from exact at the nearest approach in the range; 0 when exact."
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "orb"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "retrograde": {
+                                "type": "boolean",
+                                "description": "The transiting body is retrograde at the nearest approach."
+                              },
+                              "natal_house": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12,
+                                "description": "House of the natal point."
+                              },
+                              "transiting_house": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12,
+                                "description": "Natal house the transiting body is passing through."
+                              }
+                            },
+                            "required": [
+                              "transiting",
+                              "natal",
+                              "aspect",
+                              "start",
+                              "exact",
+                              "end",
+                              "closest",
+                              "retrograde",
+                              "natal_house",
+                              "transiting_house"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "meta": {
+                          "type": "object",
+                          "properties": {
+                            "zodiac": {
+                              "type": "string"
+                            },
+                            "house_system": {
+                              "type": "string"
+                            },
+                            "aspects": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "conjunction",
+                                  "sextile",
+                                  "square",
+                                  "trine",
+                                  "opposition"
+                                ]
+                              }
+                            },
+                            "sample_hours": {
+                              "type": "object",
+                              "properties": {
+                                "planets": {
+                                  "type": "number"
+                                },
+                                "moon": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "planets",
+                                "moon"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "precision_seconds": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "zodiac",
+                            "house_system",
+                            "aspects",
+                            "sample_hours",
+                            "precision_seconds"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "days",
+                        "orb",
+                        "bodies",
+                        "count",
+                        "windows",
+                        "meta"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interpretation": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "highlights": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "disclaimer": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "hi"
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "summary",
+                        "highlights",
+                        "language",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "engine_version": {
+                          "type": "string"
+                        },
+                        "computed_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "engine_version",
+                        "computed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "data",
+                    "interpretation",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`VALIDATION_ERROR` - the body, query string or path failed validation (`details` lists each field), or the engine rejected the input (for example a house system that cannot be computed at a polar latitude)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`UNAUTHORIZED` - the `Authorization: Bearer` header is missing, malformed, revoked or unknown. Checked before the request body is validated."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PLAN_REQUIRED` - this endpoint needs the Starter plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`PLAN_REQUIRED` - this endpoint needs the Starter plan or higher. `details` carries `required_tier`, `current_plan`, `endpoint` and `upgrade_url`. Not counted against your quota."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`IDEMPOTENCY_KEY_REUSED` - the `Idempotency-Key` was already used with a different body. The same key with the same body replays the first response (header `idempotent-replayed: true`)."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait before retrying."
+              },
+              "x-ratelimit-limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests allowed per minute for this key."
+              },
+              "x-ratelimit-remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Requests left in the current 60-second window."
+              },
+              "x-ratelimit-reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Unix time (seconds) when the window next frees a slot."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`RATE_LIMITED` - the per-key, 60-second window is full; wait `Retry-After` seconds (also `details.retry_after_seconds`). `QUOTA_EXCEEDED` - the account's monthly quota of billable calls is used up; `Retry-After` runs to the next UTC month, and `details` carries `used`, `limit` and `upgrade_url`. Refused and failed calls never count toward the quota."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "`INTERNAL_ERROR` - unexpected server error. Safe to retry with backoff; quote `request_id` when reporting it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/muhurta/good-days": {
       "post": {
         "summary": "The best days in a range (up to 92 days) for an activity - a wedding, housewarming, new venture, contract, purchase or journey - ranked, each with a plain summary, its best time and the panchang reasons. Skips Kharmas, Pitru Paksha and the other periods tradition keeps free; a birth personalises it with Tara and Chandra Bala.",
@@ -6629,7 +9880,7 @@
                           "properties": {
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             },
                             "arc_degrees": {
                               "type": "number",
@@ -8367,7 +11618,7 @@
                         },
                         "as_of": {
                           "type": "string",
-                          "example": "2026-12-10T18:51:43.666Z"
+                          "example": "2026-12-25T12:16:53.242Z"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -11063,15 +14314,15 @@
                           "properties": {
                             "yogini": {
                               "type": "string",
-                              "example": "Ulka"
+                              "example": "Siddha"
                             },
                             "lord": {
                               "type": "string",
-                              "example": "Saturn"
+                              "example": "Venus"
                             },
                             "remaining_years": {
                               "type": "number",
-                              "example": 2.75704310095732
+                              "example": 3.2165502844502067
                             }
                           }
                         },
@@ -11082,11 +14333,11 @@
                             "properties": {
                               "yogini": {
                                 "type": "string",
-                                "example": "Ulka"
+                                "example": "Siddha"
                               },
                               "lord": {
                                 "type": "string",
-                                "example": "Saturn"
+                                "example": "Venus"
                               },
                               "start": {
                                 "type": "string",
@@ -11094,11 +14345,11 @@
                               },
                               "end": {
                                 "type": "string",
-                                "example": "1996-04-06T04:11:34.362Z"
+                                "example": "1996-09-21T00:13:58.256Z"
                               },
                               "years": {
                                 "type": "number",
-                                "example": 2.75704310095732
+                                "example": 3.2165502844502067
                               },
                               "antardasha": {
                                 "type": "array",
@@ -11107,11 +14358,11 @@
                                   "properties": {
                                     "yogini": {
                                       "type": "string",
-                                      "example": "Ulka"
+                                      "example": "Siddha"
                                     },
                                     "lord": {
                                       "type": "string",
-                                      "example": "Saturn"
+                                      "example": "Venus"
                                     },
                                     "start": {
                                       "type": "string",
@@ -11119,11 +14370,11 @@
                                     },
                                     "end": {
                                       "type": "string",
-                                      "example": "1993-12-18T23:59:34.893Z"
+                                      "example": "1994-02-17T14:33:46.855Z"
                                     },
                                     "years": {
                                       "type": "number",
-                                      "example": 0.45950718349288666
+                                      "example": 0.6254403330875402
                                     }
                                   }
                                 }
@@ -11463,7 +14714,7 @@
     },
     "/v1/dasha/char": {
       "post": {
-        "summary": "Char Dasha - Jaimini sign-based dasha. Tradition: Jaimini-Rangacharya forward-zodiacal.",
+        "summary": "Chara Dasha - sign-based dasha as BPHS ch. 46 (155-167) gives it. Tradition: char/bphs.",
         "tags": [
           "Dasha"
         ],
@@ -11595,6 +14846,10 @@
                           "type": "string",
                           "example": "Leo"
                         },
+                        "direction": {
+                          "type": "string",
+                          "example": "forward"
+                        },
                         "mahadasha": {
                           "type": "array",
                           "items": {
@@ -11614,11 +14869,11 @@
                               },
                               "end": {
                                 "type": "string",
-                                "example": "2003-07-04T15:57:11.000Z"
+                                "example": "1995-07-04T15:57:11.000Z"
                               },
                               "years": {
                                 "type": "integer",
-                                "example": 10
+                                "example": 2
                               },
                               "antardasha": {
                                 "type": "array",
@@ -11639,11 +14894,11 @@
                                     },
                                     "end": {
                                       "type": "string",
-                                      "example": "1994-09-17T05:23:55.819Z"
+                                      "example": "1993-07-25T00:52:02.428Z"
                                     },
                                     "years": {
                                       "type": "number",
-                                      "example": 1.2048192771084336
+                                      "example": 0.05714285714285714
                                     }
                                   }
                                 }
@@ -11653,7 +14908,7 @@
                         },
                         "tradition": {
                           "type": "string",
-                          "example": "char/jaimini-rangacharya"
+                          "example": "char/bphs"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -22433,7 +25688,7 @@
                             },
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             }
                           }
                         }
@@ -23267,7 +26522,7 @@
                               },
                               "functional": {
                                 "type": "string",
-                                "example": "Malefic"
+                                "example": "Benefic"
                               },
                               "owns_houses": {
                                 "type": "array",
@@ -27115,23 +30370,23 @@
                               },
                               "sthana_bala": {
                                 "type": "number",
-                                "example": 112.19
+                                "example": 164.19
                               },
                               "dig_bala": {
                                 "type": "number",
-                                "example": 48.86
+                                "example": 46.39
                               },
                               "kaala_bala": {
-                                "type": "integer",
-                                "example": 210
+                                "type": "number",
+                                "example": 149.41
                               },
                               "cheshta_bala": {
-                                "type": "integer",
-                                "example": 30
+                                "type": "number",
+                                "example": 58.37
                               },
                               "drig_bala": {
-                                "type": "integer",
-                                "example": 15
+                                "type": "number",
+                                "example": -4.52
                               },
                               "naisargika_bala": {
                                 "type": "number",
@@ -27139,11 +30394,11 @@
                               },
                               "total_virupas": {
                                 "type": "number",
-                                "example": 476.05
+                                "example": 473.84
                               },
                               "total_rupas": {
                                 "type": "number",
-                                "example": 7.93
+                                "example": 7.9
                               },
                               "minimum_required_virupas": {
                                 "type": "integer",
@@ -27165,7 +30420,7 @@
                             },
                             "notes": {
                               "type": "string",
-                              "example": "BPHS Ch.27 formulation; Saptavargaja approximated at mean (30 V) and Tribhaga/Hora/Abda/Masa/Vara approximated at canon…"
+                              "example": "BPHS Ch. 27, every component computed. Dig Bala is measured from the Ascendant and Midheaven degrees. Kaala Bala includ…"
                             }
                           }
                         }
@@ -27632,23 +30887,31 @@
                               },
                               "bhavadhipati_bala": {
                                 "type": "number",
-                                "example": 476.05
+                                "example": 473.84
                               },
                               "bhava_digbala": {
                                 "type": "integer",
-                                "example": 60
+                                "example": 30
                               },
                               "bhava_drishti_bala": {
+                                "type": "number",
+                                "example": -12.65
+                              },
+                              "occupant_bala": {
                                 "type": "integer",
-                                "example": -15
+                                "example": -60
+                              },
+                              "rising_bala": {
+                                "type": "integer",
+                                "example": 15
                               },
                               "total_virupas": {
                                 "type": "number",
-                                "example": 521.05
+                                "example": 446.19
                               },
                               "total_rupas": {
                                 "type": "number",
-                                "example": 8.68
+                                "example": 7.44
                               },
                               "is_strong": {
                                 "type": "boolean",
@@ -29627,7 +32890,7 @@
                           "properties": {
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             },
                             "ayanamsa": {
                               "type": "string",
@@ -30233,11 +33496,15 @@
                                 },
                                 "engine_version": {
                                   "type": "string",
-                                  "example": "1.5.1"
+                                  "example": "1.9.1"
                                 }
                               }
                             }
                           }
+                        },
+                        "is_day": {
+                          "type": "boolean",
+                          "example": true
                         },
                         "tradition": {
                           "type": "string",
@@ -32696,7 +35963,7 @@
                               },
                               "joy_house_score": {
                                 "type": "integer",
-                                "example": 0
+                                "example": 5
                               },
                               "own_sign_score": {
                                 "type": "integer",
@@ -32706,9 +35973,17 @@
                                 "type": "integer",
                                 "example": 0
                               },
-                              "oddeven_score": {
+                              "house_group_score": {
+                                "type": "integer",
+                                "example": 0
+                              },
+                              "day_night_score": {
                                 "type": "integer",
                                 "example": 5
+                              },
+                              "oddeven_score": {
+                                "type": "integer",
+                                "example": 0
                               },
                               "friend_sign_score": {
                                 "type": "integer",
@@ -32716,7 +35991,7 @@
                               },
                               "direct_motion_score": {
                                 "type": "integer",
-                                "example": 5
+                                "example": 0
                               },
                               "total": {
                                 "type": "integer",
@@ -32724,7 +35999,7 @@
                               },
                               "is_happy": {
                                 "type": "boolean",
-                                "example": false
+                                "example": true
                               }
                             }
                           }
@@ -32738,11 +36013,11 @@
                             },
                             "max_per_planet": {
                               "type": "integer",
-                              "example": 30
+                              "example": 20
                             },
                             "threshold_happy": {
                               "type": "integer",
-                              "example": 15
+                              "example": 10
                             }
                           }
                         }
@@ -33207,32 +36482,32 @@
                                 "example": "Sun"
                               },
                               "kshetra": {
-                                "type": "integer",
-                                "example": 1
+                                "type": "number",
+                                "example": 3.75
                               },
                               "uchcha": {
                                 "type": "number",
-                                "example": 3.24
+                                "example": 3.1
                               },
                               "hadda": {
-                                "type": "integer",
-                                "example": 0
+                                "type": "number",
+                                "example": 2.81
                               },
                               "drekkana": {
-                                "type": "integer",
-                                "example": 0
+                                "type": "number",
+                                "example": 1.88
                               },
                               "navamsa": {
-                                "type": "integer",
-                                "example": 0
+                                "type": "number",
+                                "example": 0.31
                               },
                               "total": {
                                 "type": "number",
-                                "example": 4.24
+                                "example": 11.85
                               },
                               "is_strong": {
                                 "type": "boolean",
-                                "example": false
+                                "example": true
                               }
                             }
                           }
@@ -33246,11 +36521,11 @@
                             },
                             "max_per_planet": {
                               "type": "integer",
-                              "example": 25
+                              "example": 20
                             },
                             "threshold_strong": {
                               "type": "integer",
-                              "example": 13
+                              "example": 10
                             }
                           }
                         }
@@ -33582,7 +36857,7 @@
     },
     "/v1/varshphal/month-chart": {
       "post": {
-        "summary": "Month chart - 12 monthly divisions of the year-chart with rotating Lagna and Mudda sub-periods.",
+        "summary": "Month chart - 12 monthly divisions of the year-chart each with its own Lagna and Mudda sub-periods.",
         "tags": [
           "Varshphal"
         ],
@@ -33720,7 +36995,7 @@
                               },
                               "end_utc": {
                                 "type": "string",
-                                "example": "2025-08-03T19:09:31.840Z"
+                                "example": "2025-08-04T18:45:46.000Z"
                               },
                               "lagna_longitude": {
                                 "type": "number",
@@ -34385,7 +37660,7 @@
                             },
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             }
                           }
                         }
@@ -34906,7 +38181,7 @@
                             },
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             }
                           }
                         }
@@ -35465,7 +38740,7 @@
                             },
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             }
                           }
                         }
@@ -37056,7 +40331,7 @@
                                 },
                                 "engine_version": {
                                   "type": "string",
-                                  "example": "1.5.1"
+                                  "example": "1.9.1"
                                 }
                               }
                             }
@@ -37574,7 +40849,7 @@
                         },
                         "question_utc": {
                           "type": "string",
-                          "example": "2026-12-10T18:51:43.658Z"
+                          "example": "2026-12-25T12:16:53.144Z"
                         },
                         "ascendant": {
                           "type": "object",
@@ -37681,19 +40956,19 @@
                             "properties": {
                               "longitude": {
                                 "type": "number",
-                                "example": 234.58847283081013
+                                "example": 249.5726848947886
                               },
                               "sign": {
                                 "type": "string",
-                                "example": "Scorpio"
+                                "example": "Sagittarius"
                               },
                               "nakshatra_index": {
                                 "type": "integer",
-                                "example": 18
+                                "example": 19
                               },
                               "nakshatra": {
                                 "type": "string",
-                                "example": "Jyeshtha"
+                                "example": "Mula"
                               },
                               "pada": {
                                 "type": "integer",
@@ -37701,19 +40976,19 @@
                               },
                               "sign_lord": {
                                 "type": "string",
-                                "example": "Mars"
+                                "example": "Jupiter"
                               },
                               "star_lord": {
                                 "type": "string",
-                                "example": "Mercury"
+                                "example": "Ketu"
                               },
                               "sub_lord": {
                                 "type": "string",
-                                "example": "Rahu"
+                                "example": "Saturn"
                               },
                               "sub_sub_lord": {
                                 "type": "string",
-                                "example": "Jupiter"
+                                "example": "Saturn"
                               },
                               "name": {
                                 "type": "string",
@@ -44653,7 +47928,7 @@
                             },
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             }
                           }
                         }
@@ -45133,7 +48408,7 @@
                             },
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             }
                           }
                         }
@@ -45635,7 +48910,7 @@
                             },
                             "engine_version": {
                               "type": "string",
-                              "example": "1.5.1"
+                              "example": "1.9.1"
                             }
                           }
                         }
@@ -46679,7 +49954,7 @@
                                 },
                                 "engine_version": {
                                   "type": "string",
-                                  "example": "1.5.1"
+                                  "example": "1.9.1"
                                 }
                               }
                             }
@@ -46736,7 +50011,7 @@
                               },
                               "motion": {
                                 "type": "string",
-                                "example": "applying"
+                                "example": "separating"
                               }
                             }
                           }
@@ -47252,7 +50527,7 @@
                               },
                               "motion": {
                                 "type": "string",
-                                "example": "applying"
+                                "example": "separating"
                               }
                             }
                           }
@@ -47844,7 +51119,7 @@
                           "properties": {
                             "conjunction": {
                               "type": "integer",
-                              "example": 13
+                              "example": 14
                             },
                             "sextile": {
                               "type": "integer",
@@ -47852,7 +51127,7 @@
                             },
                             "square": {
                               "type": "integer",
-                              "example": 18
+                              "example": 19
                             },
                             "trine": {
                               "type": "integer",
@@ -47860,7 +51135,7 @@
                             },
                             "opposition": {
                               "type": "integer",
-                              "example": 16
+                              "example": 17
                             },
                             "quincunx": {
                               "type": "integer",
@@ -49560,7 +52835,7 @@
                                 },
                                 "engine_version": {
                                   "type": "string",
-                                  "example": "1.5.1"
+                                  "example": "1.9.1"
                                 }
                               }
                             }
@@ -50339,6 +53614,14 @@
                         "stem_branch_index": {
                           "type": "integer",
                           "example": 10
+                        },
+                        "starts_on": {
+                          "type": "string",
+                          "example": "1993-01-23"
+                        },
+                        "ends_on": {
+                          "type": "string",
+                          "example": "1994-02-09"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -51717,6 +55000,83 @@
                         "progressed_utc": {
                           "type": "string",
                           "example": "1993-08-05T03:57:11.000Z"
+                        },
+                        "aspects": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "string",
+                                "example": "P_Venus"
+                              },
+                              "to": {
+                                "type": "string",
+                                "example": "ASC"
+                              },
+                              "aspect": {
+                                "type": "string",
+                                "example": "sextile"
+                              },
+                              "angular_separation": {
+                                "type": "number",
+                                "example": 60.0064733991465
+                              },
+                              "orb": {
+                                "type": "number",
+                                "example": 0.006473399146500469
+                              },
+                              "exact": {
+                                "type": "boolean",
+                                "example": true
+                              },
+                              "motion": {
+                                "type": "string",
+                                "example": "applying"
+                              }
+                            }
+                          }
+                        },
+                        "counts": {
+                          "type": "object",
+                          "properties": {
+                            "conjunction": {
+                              "type": "integer",
+                              "example": 16
+                            },
+                            "sextile": {
+                              "type": "integer",
+                              "example": 13
+                            },
+                            "square": {
+                              "type": "integer",
+                              "example": 16
+                            },
+                            "trine": {
+                              "type": "integer",
+                              "example": 11
+                            },
+                            "opposition": {
+                              "type": "integer",
+                              "example": 13
+                            },
+                            "quincunx": {
+                              "type": "integer",
+                              "example": 0
+                            },
+                            "semisextile": {
+                              "type": "integer",
+                              "example": 0
+                            },
+                            "semisquare": {
+                              "type": "integer",
+                              "example": 0
+                            },
+                            "sesquiquadrate": {
+                              "type": "integer",
+                              "example": 0
+                            }
+                          }
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -53773,7 +57133,7 @@
                                 },
                                 "engine_version": {
                                   "type": "string",
-                                  "example": "1.5.1"
+                                  "example": "1.9.1"
                                 }
                               }
                             }
@@ -53897,7 +57257,7 @@
                                 },
                                 "engine_version": {
                                   "type": "string",
-                                  "example": "1.5.1"
+                                  "example": "1.9.1"
                                 }
                               }
                             }
@@ -53947,7 +57307,7 @@
                               "properties": {
                                 "conjunction": {
                                   "type": "integer",
-                                  "example": 13
+                                  "example": 14
                                 },
                                 "sextile": {
                                   "type": "integer",
@@ -53955,7 +57315,7 @@
                                 },
                                 "square": {
                                   "type": "integer",
-                                  "example": 18
+                                  "example": 19
                                 },
                                 "trine": {
                                   "type": "integer",
@@ -53963,7 +57323,7 @@
                                 },
                                 "opposition": {
                                   "type": "integer",
-                                  "example": 16
+                                  "example": 17
                                 },
                                 "quincunx": {
                                   "type": "integer",
@@ -54968,7 +58328,7 @@
                         },
                         "period_key": {
                           "type": "string",
-                          "example": "2026-12-10"
+                          "example": "2026-12-25"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -55303,7 +58663,7 @@
                         },
                         "summary": {
                           "type": "string",
-                          "example": "Leading by example lands better than leading by word this week."
+                          "example": "This week puts your work where others can see it."
                         },
                         "sections": {
                           "type": "array",
@@ -55316,7 +58676,7 @@
                               },
                               "body": {
                                 "type": "string",
-                                "example": "Leading by example lands better than leading by word this week."
+                                "example": "This week puts your work where others can see it."
                               }
                             }
                           }
@@ -55331,7 +58691,7 @@
                         },
                         "period_key": {
                           "type": "string",
-                          "example": "2026-W50"
+                          "example": "2026-W52"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -56481,6 +59841,10 @@
                           "type": "string",
                           "example": "Rooster"
                         },
+                        "my_sign_element": {
+                          "type": "string",
+                          "example": "Metal"
+                        },
                         "note": {
                           "type": "string",
                           "example": "Fire Horse year - neutral / opportunity to grow."
@@ -56890,11 +60254,11 @@
                             "properties": {
                               "heading": {
                                 "type": "string",
-                                "example": "Section 1"
+                                "example": "Core identity"
                               },
                               "body": {
                                 "type": "string",
-                                "example": "Sun in Cancer 12.2°."
+                                "example": "Your Sun sign describes your core identity and what drives you. Cancer is a water sign (feelings and intuition) that le…"
                               }
                             }
                           }
@@ -57342,11 +60706,11 @@
                             "properties": {
                               "heading": {
                                 "type": "string",
-                                "example": "Section 1"
+                                "example": "Direction of growth"
                               },
                               "body": {
                                 "type": "string",
-                                "example": "Sun in Cancer 12.2°."
+                                "example": "The North Node points to qualities you are learning to develop. Yours is in Sagittarius, which asks for action and enth…"
                               }
                             }
                           }
@@ -57785,7 +61149,7 @@
                         },
                         "summary": {
                           "type": "string",
-                          "example": "The current Moon phase + its narrative."
+                          "example": "The Moon phase you were born under, and where the Moon sat in your chart."
                         },
                         "sections": {
                           "type": "array",
@@ -57794,11 +61158,11 @@
                             "properties": {
                               "heading": {
                                 "type": "string",
-                                "example": "Section 1"
+                                "example": "Your birth Moon phase"
                               },
                               "body": {
                                 "type": "string",
-                                "example": "Sun in Cancer 12.2°."
+                                "example": "You were born under a Full Moon, a phase linked with visibility, relationships and seeing things clearly. The Moon was …"
                               }
                             }
                           }
@@ -58311,11 +61675,11 @@
                             "properties": {
                               "heading": {
                                 "type": "string",
-                                "example": "Section 1"
+                                "example": "Conversation and ideas"
                               },
                               "body": {
                                 "type": "string",
-                                "example": "76 inter-chart aspects."
+                                "example": "Mercury describes how you talk and think together. Natural ease: Person A's Mercury and Person B's Jupiter (trine, orb …"
                               }
                             }
                           }
@@ -58819,7 +62183,7 @@
                         },
                         "summary": {
                           "type": "string",
-                          "example": "Romantic signals from synastry + composite."
+                          "example": "Romantic signals from the contacts between two birth charts."
                         },
                         "sections": {
                           "type": "array",
@@ -58828,11 +62192,11 @@
                             "properties": {
                               "heading": {
                                 "type": "string",
-                                "example": "Section 1"
+                                "example": "Attraction and affection"
                               },
                               "body": {
                                 "type": "string",
-                                "example": "76 inter-chart aspects."
+                                "example": "Venus describes affection and Mars desire. A pull between opposites: Person A's Venus and Person B's Sun (opposition, o…"
                               }
                             }
                           }
@@ -61945,7 +65309,7 @@
                         },
                         "divination_version": {
                           "type": "string",
-                          "example": "1.0.0"
+                          "example": "1.1.0"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -62333,7 +65697,7 @@
                         },
                         "divination_version": {
                           "type": "string",
-                          "example": "1.0.0"
+                          "example": "1.1.0"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -62716,7 +66080,7 @@
                         },
                         "divination_version": {
                           "type": "string",
-                          "example": "1.0.0"
+                          "example": "1.1.0"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -63063,14 +66427,14 @@
                         },
                         "lunar_age_days": {
                           "type": "number",
-                          "example": 26.3
+                          "example": 25.77
                         },
                         "current": {
                           "type": "object",
                           "properties": {
                             "phase_fraction": {
                               "type": "number",
-                              "example": 0.8906
+                              "example": 0.8726
                             },
                             "phase": {
                               "type": "string",
@@ -63078,7 +66442,7 @@
                             },
                             "illumination": {
                               "type": "number",
-                              "example": 0.1136
+                              "example": 0.1517
                             },
                             "tone": {
                               "type": "string",
@@ -63088,7 +66452,7 @@
                         },
                         "divination_version": {
                           "type": "string",
-                          "example": "1.0.0"
+                          "example": "1.1.0"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -63500,15 +66864,15 @@
                           "properties": {
                             "id": {
                               "type": "string",
-                              "example": "sun.ruby"
+                              "example": "mars.red_coral"
                             },
                             "name": {
                               "type": "string",
-                              "example": "Ruby (Manik)"
+                              "example": "Red Coral (Moonga)"
                             },
                             "planet": {
                               "type": "string",
-                              "example": "sun"
+                              "example": "mars"
                             },
                             "rank": {
                               "type": "string",
@@ -63516,11 +66880,11 @@
                             },
                             "description": {
                               "type": "string",
-                              "example": "The primary stone for the Sun. Traditional texts pair the ruby with vitality, leadership, and clarity of purpose. Weare…"
+                              "example": "The primary stone for Mars. Traditional texts associate coral with what the texts call 'parakrama' - capacity for susta…"
                             },
                             "source": {
                               "type": "string",
-                              "example": "BPHS ch. 70 verses 2-7; Garuda Purana Achara-kanda 69"
+                              "example": "BPHS ch. 70; Brihat Samhita Mani-pariksha"
                             },
                             "metals": {
                               "type": "array",
@@ -63533,7 +66897,7 @@
                               "type": "array",
                               "items": {
                                 "type": "string",
-                                "example": "Traditional texts caution against wearing when the Sun is in the 6th, 8th, or 12th house."
+                                "example": "Not paired with pearl by traditional rule (Mars-Moon antagonism)."
                               }
                             },
                             "review_status": {
@@ -63542,6 +66906,10 @@
                             }
                           }
                         },
+                        "primary_verdict": {
+                          "type": "string",
+                          "example": "recommended"
+                        },
                         "secondary": {
                           "type": "array",
                           "items": {
@@ -63549,15 +66917,15 @@
                             "properties": {
                               "id": {
                                 "type": "string",
-                                "example": "sun.red_garnet"
+                                "example": "mars.carnelian"
                               },
                               "name": {
                                 "type": "string",
-                                "example": "Red Garnet"
+                                "example": "Carnelian"
                               },
                               "planet": {
                                 "type": "string",
-                                "example": "sun"
+                                "example": "mars"
                               },
                               "rank": {
                                 "type": "string",
@@ -63565,11 +66933,11 @@
                               },
                               "description": {
                                 "type": "string",
-                                "example": "An accessible substitute for the ruby when authenticity / cost of corundum-grade rubies is a concern. Traditional texts…"
+                                "example": "A lower-cost alternative to coral, carrying the red colour signature traditional texts associate with the Martian princ…"
                               },
                               "source": {
                                 "type": "string",
-                                "example": "Mani-mala (modern compilation of Brihat Samhita gem classifications)"
+                                "example": "Mani-mala"
                               },
                               "metals": {
                                 "type": "array",
@@ -63582,7 +66950,7 @@
                                 "type": "array",
                                 "items": {
                                   "type": "string",
-                                  "example": "Same housing rules as the primary ruby - when in doubt, don't wear during an unfavourable transit."
+                                  "example": "Same Mars-related caveats as coral."
                                 }
                               },
                               "review_status": {
@@ -63593,21 +66961,24 @@
                           }
                         },
                         "affliction_remedies": {
+                          "type": "array"
+                        },
+                        "recommended": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
                               "id": {
                                 "type": "string",
-                                "example": "mercury.emerald"
+                                "example": "mars.red_coral"
                               },
                               "name": {
                                 "type": "string",
-                                "example": "Emerald (Panna)"
+                                "example": "Red Coral (Moonga)"
                               },
                               "planet": {
                                 "type": "string",
-                                "example": "mercury"
+                                "example": "mars"
                               },
                               "rank": {
                                 "type": "string",
@@ -63615,11 +66986,11 @@
                               },
                               "description": {
                                 "type": "string",
-                                "example": "The primary stone for Mercury. Traditional texts associate the emerald with 'buddhi' - intellect, articulation, deal-ma…"
+                                "example": "The primary stone for Mars. Traditional texts associate coral with what the texts call 'parakrama' - capacity for susta…"
                               },
                               "source": {
                                 "type": "string",
-                                "example": "BPHS ch. 70; Garuda Purana 69"
+                                "example": "BPHS ch. 70; Brihat Samhita Mani-pariksha"
                               },
                               "metals": {
                                 "type": "array",
@@ -63632,12 +67003,169 @@
                                 "type": "array",
                                 "items": {
                                   "type": "string",
-                                  "example": "Avoid when Mercury is combust."
+                                  "example": "Not paired with pearl by traditional rule (Mars-Moon antagonism)."
                                 }
                               },
                               "review_status": {
                                 "type": "string",
                                 "example": "pending_astrologer_pass"
+                              }
+                            }
+                          }
+                        },
+                        "with_care": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "example": "rahu.hessonite_garnet"
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "Hessonite Garnet (Gomed)"
+                              },
+                              "planet": {
+                                "type": "string",
+                                "example": "rahu"
+                              },
+                              "rank": {
+                                "type": "string",
+                                "example": "primary"
+                              },
+                              "description": {
+                                "type": "string",
+                                "example": "The primary stone for Rahu. Traditional texts associate it with the dispersal of confusion and what the texts call 'mat…"
+                              },
+                              "source": {
+                                "type": "string",
+                                "example": "BPHS ch. 70 (Rahu-Ketu section); Mantra-mahodadhi"
+                              },
+                              "metals": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "example": "silver"
+                                }
+                              },
+                              "contraindications": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "example": "Trial period traditionally recommended."
+                                }
+                              },
+                              "review_status": {
+                                "type": "string",
+                                "example": "pending_astrologer_pass"
+                              }
+                            }
+                          }
+                        },
+                        "avoid": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "example": "moon.pearl"
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "Pearl (Moti)"
+                              },
+                              "planet": {
+                                "type": "string",
+                                "example": "moon"
+                              },
+                              "rank": {
+                                "type": "string",
+                                "example": "primary"
+                              },
+                              "description": {
+                                "type": "string",
+                                "example": "The primary stone for the Moon. Traditional texts associate the pearl with emotional steadiness and what the tradition …"
+                              },
+                              "source": {
+                                "type": "string",
+                                "example": "BPHS ch. 70; Garuda Purana 69"
+                              },
+                              "metals": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "example": "silver"
+                                }
+                              },
+                              "contraindications": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "example": "Avoid when the Moon is severely afflicted or combust."
+                                }
+                              },
+                              "review_status": {
+                                "type": "string",
+                                "example": "pending_astrologer_pass"
+                              }
+                            }
+                          }
+                        },
+                        "verdicts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "planet": {
+                                "type": "string",
+                                "example": "mars"
+                              },
+                              "entry_id": {
+                                "type": "string",
+                                "example": "mars.red_coral"
+                              },
+                              "stone": {
+                                "type": "string",
+                                "example": "red coral"
+                              },
+                              "substitutes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "example": "carnelian"
+                                }
+                              },
+                              "verdict": {
+                                "type": "string",
+                                "example": "recommended"
+                              },
+                              "functional_nature": {
+                                "type": "string",
+                                "example": "yogakaraka"
+                              },
+                              "owns_houses": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "example": 4
+                                }
+                              },
+                              "house": {
+                                "type": "integer",
+                                "example": 1
+                              },
+                              "debilitated": {
+                                "type": "boolean",
+                                "example": false
+                              },
+                              "reason": {
+                                "type": "string",
+                                "example": "Mars rules your 4th and 9th - the single most helpful planet for a Leo ascendant - so its stone suits you."
+                              },
+                              "notes": {
+                                "type": "array"
                               }
                             }
                           }
@@ -63747,12 +67275,43 @@
                                 "example": "mercury"
                               }
                             },
+                            "placements": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "planet": {
+                                    "type": "string",
+                                    "example": "sun"
+                                  },
+                                  "house": {
+                                    "type": "integer",
+                                    "example": 11
+                                  },
+                                  "debilitated": {
+                                    "type": "boolean",
+                                    "example": false
+                                  },
+                                  "functional_nature": {
+                                    "type": "string",
+                                    "example": "benefic"
+                                  },
+                                  "owns_houses": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "example": 1
+                                    }
+                                  }
+                                }
+                              }
+                            },
                             "saturn_transit": {
                               "type": "object",
                               "properties": {
                                 "as_of": {
                                   "type": "string",
-                                  "example": "2026-12-10T00:00:00.000Z"
+                                  "example": "2026-12-25T00:00:00.000Z"
                                 },
                                 "active": {
                                   "type": "boolean",
@@ -63772,7 +67331,7 @@
                         },
                         "divination_version": {
                           "type": "string",
-                          "example": "1.0.0"
+                          "example": "1.1.0"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -64360,12 +67919,43 @@
                                 "example": "mercury"
                               }
                             },
+                            "placements": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "planet": {
+                                    "type": "string",
+                                    "example": "sun"
+                                  },
+                                  "house": {
+                                    "type": "integer",
+                                    "example": 11
+                                  },
+                                  "debilitated": {
+                                    "type": "boolean",
+                                    "example": false
+                                  },
+                                  "functional_nature": {
+                                    "type": "string",
+                                    "example": "benefic"
+                                  },
+                                  "owns_houses": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "example": 1
+                                    }
+                                  }
+                                }
+                              }
+                            },
                             "saturn_transit": {
                               "type": "object",
                               "properties": {
                                 "as_of": {
                                   "type": "string",
-                                  "example": "2026-12-10T00:00:00.000Z"
+                                  "example": "2026-12-25T00:00:00.000Z"
                                 },
                                 "active": {
                                   "type": "boolean",
@@ -64385,7 +67975,7 @@
                         },
                         "divination_version": {
                           "type": "string",
-                          "example": "1.0.0"
+                          "example": "1.1.0"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."
@@ -64962,12 +68552,43 @@
                                 "example": "mercury"
                               }
                             },
+                            "placements": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "planet": {
+                                    "type": "string",
+                                    "example": "sun"
+                                  },
+                                  "house": {
+                                    "type": "integer",
+                                    "example": 11
+                                  },
+                                  "debilitated": {
+                                    "type": "boolean",
+                                    "example": false
+                                  },
+                                  "functional_nature": {
+                                    "type": "string",
+                                    "example": "benefic"
+                                  },
+                                  "owns_houses": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "example": 1
+                                    }
+                                  }
+                                }
+                              }
+                            },
                             "saturn_transit": {
                               "type": "object",
                               "properties": {
                                 "as_of": {
                                   "type": "string",
-                                  "example": "2026-12-10T00:00:00.000Z"
+                                  "example": "2026-12-25T00:00:00.000Z"
                                 },
                                 "active": {
                                   "type": "boolean",
@@ -65067,7 +68688,7 @@
                               "type": "array",
                               "items": {
                                 "type": "string",
-                                "example": "2026-12-12"
+                                "example": "2026-12-26"
                               }
                             },
                             "yatras": {
@@ -65109,7 +68730,7 @@
                         },
                         "divination_version": {
                           "type": "string",
-                          "example": "1.0.0"
+                          "example": "1.1.0"
                         }
                       },
                       "description": "Shape recorded from a real response to this endpoint's documented example request. Fields can vary with the input; treat it as illustrative, not as a guarantee of presence."

@@ -67,12 +67,43 @@ final class Transport
      */
     public function send(string $method, string $path, ?array $query = null, mixed $body = null, array $options = []): mixed
     {
+        [$status, $text] = $this->exchange($method, $path, $query, $body, $options, 'application/json');
+        if ($status === 204 || $text === '') {
+            return null;
+        }
+        try {
+            return json_decode($text, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new ApiException($status, 'INVALID_JSON', 'The response was not valid JSON: ' . substr($text, 0, 300));
+        }
+    }
+
+    /**
+     * Send one request (with retries) and return the raw bytes of a file
+     * response (a report PDF). Errors are still the API's JSON error body,
+     * thrown as {@see ApiException} like any other call.
+     *
+     * @param array<string,mixed>|null $query
+     * @param array<string,mixed> $options timeout, maxRetries, idempotencyKey, headers
+     */
+    public function sendBytes(string $method, string $path, ?array $query = null, mixed $body = null, array $options = []): string
+    {
+        return $this->exchange($method, $path, $query, $body, $options, 'application/pdf, application/json')[1];
+    }
+
+    /**
+     * @param array<string,mixed>|null $query
+     * @param array<string,mixed> $options
+     * @return array{0:int,1:string} status and raw body of the 2xx response
+     */
+    private function exchange(string $method, string $path, ?array $query, mixed $body, array $options, string $accept): array
+    {
         $timeout = (float) ($options['timeout'] ?? $this->timeout);
         $maxRetries = (int) ($options['maxRetries'] ?? $this->maxRetries);
         $url = $this->url($path, $query);
         $hasBody = $body !== null;
         $payload = $hasBody ? self::encode($body) : null;
-        $headers = $this->headerLines($hasBody, $options);
+        $headers = $this->headerLines($hasBody, $options, $accept);
 
         $attempt = 0;
         while (true) {
@@ -91,14 +122,7 @@ final class Transport
             }
 
             if ($status >= 200 && $status < 300) {
-                if ($status === 204 || $text === '') {
-                    return null;
-                }
-                try {
-                    return json_decode($text, true, 512, JSON_THROW_ON_ERROR);
-                } catch (\JsonException $e) {
-                    throw new ApiException($status, 'INVALID_JSON', 'The response was not valid JSON: ' . substr($text, 0, 300));
-                }
+                return [$status, $text];
             }
 
             if (in_array($status, self::RETRYABLE, true) && $attempt < $maxRetries) {
@@ -138,11 +162,11 @@ final class Transport
      * @param array<string,mixed> $options
      * @return list<string>
      */
-    private function headerLines(bool $hasBody, array $options): array
+    private function headerLines(bool $hasBody, array $options, string $accept): array
     {
         $h = [
             'authorization' => 'Bearer ' . $this->apiKey,
-            'accept' => 'application/json',
+            'accept' => $accept,
             'x-sdk' => Version::SDK,
         ];
         foreach ($this->headers as $k => $v) {

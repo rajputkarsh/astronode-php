@@ -26,7 +26,7 @@ final class Varshphal extends Resource
     }
 
     /**
-     * Month chart - 12 monthly divisions of the year-chart with rotating Lagna and Mudda sub-periods.
+     * Month chart - 12 monthly divisions of the year-chart each with its own Lagna and Mudda sub-periods.
      *
      * `POST /v1/varshphal/month-chart`
      *
@@ -107,6 +107,20 @@ final class Varshphal extends Resource
     public function yearChart(mixed $body = null, array $options = []): mixed
     {
         return $this->client->data('POST', '/v1/varshphal/year-chart', $body, null, $options);
+    }
+
+    /**
+     * The lord of a Varshphal year (Varsheshvara): the five office-holders, each with its five-fold strength and whether it aspects the year's ascendant, and which one takes the year and why. Tajika Neelakanthi, Samjna Tantra 1.60-65.
+     *
+     * `POST /v1/varshphal/year-lord`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function yearLord(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/varshphal/year-lord', $body, null, $options);
     }
 
     /**

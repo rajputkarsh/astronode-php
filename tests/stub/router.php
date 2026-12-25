@@ -94,6 +94,24 @@ if ($path === '/v1/slow') {
     return;
 }
 
+if ($path === '/v1/health') {
+    // The one endpoint without the `data` envelope.
+    send(200, ['status' => 'ok', 'checks' => ['db' => 'ok', 'engine' => 'ok'], 'uptime_seconds' => 42]);
+    return;
+}
+
+if (preg_match('#^/v1/reports/([^/]+)/pdf$#', $path, $m)) {
+    if ($m[1] === 'rep_pending') {
+        send(409, ['request_id' => 'req_pdf', 'error' => ['code' => 'REPORT_NOT_READY', 'message' => 'The report is not ready yet']]);
+        return;
+    }
+    // A file, not JSON: some binary bytes, then the Accept header and the raw
+    // path the client sent, so the tests can check both.
+    header('content-type: application/pdf');
+    echo "%PDF-1.7\n\x00\xff\n" . ($headers['accept'] ?? '') . "\n" . $path;
+    return;
+}
+
 if ($path === '/v1/empty') {
     http_response_code(204);
     return;

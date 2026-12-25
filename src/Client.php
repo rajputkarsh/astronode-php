@@ -14,7 +14,8 @@ use Astronode\ApiClient\Generated\GeneratedClient;
  * 1. **Named methods** - one per API operation, grouped by area and generated
  *    from the OpenAPI spec: `$client->charts->birth([...])`,
  *    `$client->dasha->vimshottari([...])`, `$client->doshas->sadeSati([...])`,
- *    `$client->reports->get(['id' => ...])`. Each returns the unwrapped `data`.
+ *    `$client->reports->get(['id' => ...])`. Each returns the unwrapped `data`;
+ *    `$client->reports->pdf(['id' => ...])` returns the PDF bytes as a string.
  * 2. **Raw requests** - `$client->request('POST', '/v1/<any>', body: [...])`
  *    returns the full `request_id` / `data` / `interpretation` / `meta`
  *    envelope; `$client->data(...)` returns just `data`.
@@ -79,7 +80,23 @@ final class Client extends GeneratedClient
     public function data(string $method, string $path, mixed $body = null, ?array $pathParams = null, array $options = []): mixed
     {
         $env = $this->request($method, $path, $body, $pathParams, $options);
+        // A few endpoints (GET /v1/health) answer without the envelope: their
+        // whole body is the payload.
         return is_array($env) && array_key_exists('data', $env) ? $env['data'] : $env;
+    }
+
+    /**
+     * Call an endpoint that returns a file (`GET /v1/reports/{id}/pdf`) and
+     * return its raw bytes. Errors are thrown as
+     * {@see Exception\ApiException}, like any other call.
+     *
+     * @param array<string,mixed>|null $pathParams
+     * @param array<string,mixed> $options
+     */
+    public function bytes(string $method, string $path, mixed $body = null, ?array $pathParams = null, array $options = []): string
+    {
+        $query = $options['query'] ?? null;
+        return $this->transport->sendBytes(strtoupper($method), self::fillPath($path, $pathParams), $query, $body, $options);
     }
 
     /** @param array<string,mixed>|null $params */

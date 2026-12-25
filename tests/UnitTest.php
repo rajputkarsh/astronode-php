@@ -125,6 +125,31 @@ final class UnitTest
             Harness::eq('2026-12-17T06:00:00+05:30', $d['query']['at'], 'round-trips');
         });
 
+        $h->test('health has no envelope: the whole body is the payload', static function () use ($base, &$sleeps): void {
+            $c = self::client($base, $sleeps);
+            $body = ['status' => 'ok', 'checks' => ['db' => 'ok', 'engine' => 'ok'], 'uptime_seconds' => 42];
+            Harness::eq($body, $c->meta->health(), 'meta->health()');
+            Harness::eq($body, $c->data('GET', '/v1/health'), 'data()');
+        });
+
+        $h->test('reports->pdf returns the exact bytes', static function () use ($base, &$sleeps): void {
+            $pdf = self::client($base, $sleeps)->reports->pdf(['id' => 'rep 1/x']);
+            Harness::eq(
+                bin2hex("%PDF-1.7\n\x00\xff\napplication/pdf, application/json\n/v1/reports/rep%201%2Fx/pdf"),
+                bin2hex($pdf),
+                'bytes, Accept header and escaped path',
+            );
+        });
+
+        $h->test('reports->pdf throws the JSON error of a non-2xx', static function () use ($base, &$sleeps): void {
+            $sleeps = [];
+            $e = Harness::throws(ApiException::class, static fn () => self::client($base, $sleeps)->reports->pdf(['id' => 'rep_pending']));
+            Harness::eq(409, $e->status, 'status');
+            Harness::eq('REPORT_NOT_READY', $e->errorCode, 'code');
+            Harness::eq('req_pdf', $e->requestId, 'request id');
+            Harness::eq([], $sleeps, 'a 409 is not retried');
+        });
+
         $h->test('204 returns null', static function () use ($base, &$sleeps): void {
             Harness::eq(null, self::client($base, $sleeps)->request('GET', '/v1/empty'));
         });
@@ -249,8 +274,8 @@ final class UnitTest
             $spec = json_decode((string) file_get_contents(dirname(__DIR__) . '/openapi.json'), true);
             $expected = [];
             foreach ($spec['paths'] as $path => $item) {
-                // Skipped by the generator: the spec itself, and PDF bytes.
-                if ($path === '/v1/openapi.json' || $path === '/v1/reports/{id}/pdf') {
+                // Skipped by the generator: the spec itself.
+                if ($path === '/v1/openapi.json') {
                     continue;
                 }
                 foreach (['get', 'post', 'put', 'patch', 'delete'] as $verb) {
@@ -279,6 +304,14 @@ final class UnitTest
                         }
                     }
                     $d = $m->invokeArgs($resource, $args);
+                    if (is_string($d)) {
+                        // A file download: the stub ends the bytes with the path it saw.
+                        $d = ['method' => 'GET', 'path' => substr($d, (int) strrpos($d, "\n") + 1)];
+                    }
+                    if (isset($d['uptime_seconds'])) {
+                        // The stub's health body has no envelope, so it cannot echo the request.
+                        $d = ['method' => 'GET', 'path' => '/v1/health'];
+                    }
                     $hasBody = in_array('body', array_map(static fn ($p) => $p->getName(), $m->getParameters()), true);
                     if ($hasBody) {
                         Harness::eq('{"probe":true}', $d['body'], $m->getName() . ' body');
@@ -300,7 +333,7 @@ final class UnitTest
             }
             sort($expected);
             sort($seen);
-            Harness::eq(22, $groups, 'groups');
+            Harness::eq(23, $groups, 'groups');
             Harness::eq(count($expected), count($seen), 'method count');
             Harness::eq($expected, array_values(array_unique($seen)), 'each operation exactly once');
         });

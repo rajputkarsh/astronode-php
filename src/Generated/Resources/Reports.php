@@ -68,6 +68,20 @@ final class Reports extends Resource
     }
 
     /**
+     * Download the PDF of a report created with format pdf (or POST /v1/reports/kundli). application/pdf; not counted as a call. 409 REPORT_NOT_READY while it is pending or if it failed.
+     *
+     * `GET /v1/reports/{id}/pdf`
+     *
+     * @param array<string,mixed> $params path parameters: `id`
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return string the raw bytes of the file
+     */
+    public function pdf(array $params, array $options = []): string
+    {
+        return $this->client->bytes('GET', '/v1/reports/{id}/pdf', null, $params, $options);
+    }
+
+    /**
      * Asynchronously generate a multi-year Varshphal report. Cap = 25 years per call. Per year: year-chart + muntha + mudda + Tajika yogas + Harsha + Panchavargeeya + month chart.
      *
      * `POST /v1/reports/varshphal-multi-year`

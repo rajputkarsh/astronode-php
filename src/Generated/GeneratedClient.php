@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace Astronode\ApiClient\Generated;
 
 /**
- * The resource groups of {@see \Astronode\ApiClient\Client}: 134 operations in 22 groups.
+ * The resource groups of {@see \Astronode\ApiClient\Client}: 141 operations in 23 groups.
  *
  * @internal
  */
@@ -29,6 +29,7 @@ abstract class GeneratedClient
     public readonly Resources\Nadi $nadi;
     public readonly Resources\Numerology $numerology;
     public readonly Resources\Panchang $panchang;
+    public readonly Resources\Places $places;
     public readonly Resources\Remedies $remedies;
     public readonly Resources\Reports $reports;
     public readonly Resources\Strength $strength;
@@ -55,6 +56,7 @@ abstract class GeneratedClient
         $this->nadi = new Resources\Nadi($this);
         $this->numerology = new Resources\Numerology($this);
         $this->panchang = new Resources\Panchang($this);
+        $this->places = new Resources\Places($this);
         $this->remedies = new Resources\Remedies($this);
         $this->reports = new Resources\Reports($this);
         $this->strength = new Resources\Strength($this);

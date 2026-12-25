@@ -421,6 +421,20 @@ final class Western extends Resource
     }
 
     /**
+     * Transit-to-natal aspects across a date range (up to 92 days), each with the moment it comes into orb, the moments it is exact and the moment it leaves orb, plus the natal houses involved. Tropical zodiac; conjunction, sextile, square, trine, opposition.
+     *
+     * `POST /v1/western/transit/windows`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function transitWindows(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/western/transit/windows', $body, null, $options);
+    }
+
+    /**
      * Lightweight sun-sign-only compatibility (Western tradition).
      *
      * `POST /v1/western/zodiac-compatibility`

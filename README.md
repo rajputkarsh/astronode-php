@@ -47,6 +47,18 @@ $today  = $astronode->horoscope->daily(['sign' => 'Aries'], ['query' => ['date' 
 $report = $astronode->reports->get(['id' => 'rep_...']);
 ```
 
+### Download a report PDF
+
+`reports->pdf()` returns the PDF as a string of bytes. Until the report is ready it throws an
+`ApiException` with `errorCode` `REPORT_NOT_READY` (HTTP 409).
+
+```php
+$job = $astronode->reports->kundli($birth);                  // ['id' => 'rep_...', ...]
+// poll $astronode->reports->get(['id' => $job['id']]) until its status is 'ready', then:
+$pdf = $astronode->reports->pdf(['id' => $job['id']]);
+file_put_contents('kundli.pdf', $pdf);
+```
+
 Methods are grouped like the API reference: `$astronode->charts`, `->dasha`, `->doshas`,
 `->engine`, `->kp`, `->western`, `->numerology`, `->panchang`, `->compatibility`, `->reports`,
 `->meta` and more. Names follow the path: `POST /v1/dosha/sade-sati` is `doshas->sadeSati()`,

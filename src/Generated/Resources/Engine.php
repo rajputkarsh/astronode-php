@@ -82,6 +82,20 @@ final class Engine extends Resource
     }
 
     /**
+     * Jaimini reference points of a birth chart: the twelve arudha padas (A1 to A12) with the Arudha Lagna and Upapada Lagna, the Karakamsa, and the chara karakas.
+     *
+     * `POST /v1/jaimini/padas`
+     *
+     * @param array<string,mixed>|object|null $body request body
+     * @param array<string,mixed> $options query, timeout, maxRetries, idempotencyKey, headers
+     * @return mixed the unwrapped `data`
+     */
+    public function jaiminiPadas(mixed $body = null, array $options = []): mixed
+    {
+        return $this->client->data('POST', '/v1/jaimini/padas', $body, null, $options);
+    }
+
+    /**
      * Jaimini Karakamsa - the Atmakaraka's navamsa (D9) sign, the natal house it falls in (Swamsha), and its occupants.
      *
      * `POST /v1/karakamsa`
